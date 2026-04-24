@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Should I Bet? - NBA Picks (Auto-Update)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, #00ff88, #0099ff);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 255, 136, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .big-question {
+            font-size: 48px;
+            font-weight: 900;
+            color: #000;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header-bottom {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: rgba(0, 0, 0, 0.7);
+            font-weight: 600;
+        }
+
+        /* REFRESH STATUS */
+        .refresh-status {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-dot {
+            width: 8px;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .refresh-status.updating .refresh-dot {
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* CONTROL PANEL */
+        .control-panel {
+            background: linear-gradient(135deg, rgba(0, 153, 255, 0.15), rgba(0, 255, 136, 0.15));
+            border: 2px solid #0099ff;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .control-panel h3 {
+            color: #0099ff;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-control {
+            padding: 10px 16px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            color: #00ff88;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .btn-control:hover {
+            background: rgba(0, 255, 136, 0.2);
+            transform: scale(1.05);
+        }
+
+        .btn-control.active {
+            background: linear-gradient(135deg, #00ff88, #0099ff);
+            color: #000;
+            border-color: #00ff88;
+            font-weight: 900;
+        }
+
+        /* INSTRUCTION SECTION */
+        .instruction {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 153, 255, 0.15));
+            border: 3px solid #00ff88;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        .instruction h2 {
+            font-size: 28px;
+            font-weight: 900;
+            color: #00ff88;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .instruction p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+        }
+
+        .instruction strong {
+            color: #00ff88;
+            font-weight: 900;
+        }
+
+        /* PICK CARDS */
+        .picks-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .pick {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(51, 65, 85, 0.9));
+            border: 4px solid #00ff88;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2);
+        }
+
+        .pick:hover {
+            transform: scale(1.02);
+            border-color: #0099ff;
+            box-shadow: 0 20px 60px rgba(0, 255, 136, 0.4);
+        }
+
+        .pick.highlight {
+            border-width: 6px;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 153, 255, 0.1));
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.5);
+        }
+
+        .game-time {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .teams {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-family: 'Courier New', monospace;
+        }
+
+        .the-bet-box {
+            background: linear-gradient(135deg, #00ff88, #0099ff);
+            padding: 40px;
+            border-radius: 16px;
+            margin: 30px 0;
+        }
+
+        .bet-label {
+            font-size: 14px;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .the-bet {
+            font-size: 56px;
+            font-weight: 900;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .bet-explanation {
+            font-size: 16px;
+            color: rgba(0, 0, 0, 0.8);
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .confidence-section {
+            margin-top: 30px;
+        }
+
+        .confidence-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #0099ff);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #000;
+            font-size: 18px;
+        }
+
+        .confidence-text {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .btn-bet {
+            width: 100%;
+            padding: 20px;
+            margin-top: 25px;
+            background: linear-gradient(135deg, #00ff88, #0099ff);
+            color: #000;
+            border: none;
+            border-radius: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-bet:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(0, 255, 136, 0.6);
+        }
+
+        .helper {
+            background: rgba(0, 255, 136, 0.05);
+            border-left: 4px solid #00ff88;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        .success-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #00ff88, #0099ff);
+            color: #000;
+            padding: 50px 70px;
+            border-radius: 25px;
+            font-size: 40px;
+            font-weight: 900;
+            z-index: 9999;
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            box-shadow: 0 30px 80px rgba(0, 255, 136, 0.6);
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(-10deg); }
+            100% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+        }
+
+        .last-updated {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            border-top: 1px solid rgba(0, 255, 136, 0.2);
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .big-question {
+                font-size: 32px;
+            }
+
+            .header-bottom {
+                flex-direction: column;
+            }
+
+            .control-panel {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .the-bet {
+                font-size: 40px;
+            }
+
+            .pick {
+                padding: 30px 20px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <h1 class="big-question">What Do I Bet?</h1>
+        <div class="header-bottom">
+            <div class="subtitle">Your cousin's model says...</div>
+            <div class="refresh-status" id="refreshStatus">
+                <span class="refresh-dot"></span>
+                <span id="statusText">Live & updating</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <!-- CONTROL PANEL -->
+        <div class="control-panel">
+            <h3>⚙️ Auto-Refresh Settings</h3>
+            <div class="control-buttons">
+                <button class="btn-control active" onclick="setRefreshInterval(3600000)">Every Hour</button>
+                <button class="btn-control" onclick="setRefreshInterval(1800000)">Every 30 Min</button>
+                <button class="btn-control" onclick="setRefreshInterval(600000)">Every 10 Min</button>
+                <button class="btn-control" onclick="refreshNow()">🔄 Refresh Now</button>
+            </div>
+        </div>
+
+        <!-- INSTRUCTIONS -->
+        <div class="instruction">
+            <h2>3 Picks. Pick One. Make Money.</h2>
+            <p>Below are <strong>3 games today</strong> where the model found an edge.</p>
+            <p><strong>⚡ Updates automatically</strong> - picks refresh on schedule without you doing anything.</p>
+            <p>Higher confidence = higher chance of winning.</p>
+        </div>
+
+        <!-- PICKS -->
+        <div class="picks-container" id="picksContainer">
+            <!-- Picks will be loaded here by JavaScript -->
+        </div>
+
+        <div class="last-updated">
+            <span id="lastUpdated">Last updated: Just now</span> | Next update: <span id="nextUpdate">in 1 hour</span>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p><strong>Remember:</strong> Higher confidence = safer bet</p>
+        <p style="margin-top: 20px; color: rgba(255, 255, 255, 0.3);">Auto-updating | Made by your cousin's model | Gamble responsibly</p>
+    </footer>
+
+    <script>
+        // MOCK DATA
+        const MOCK_PICKS = [
+            {
+                id: 1,
+                time: '7:30 PM',
+                teams: 'LAL vs DEN',
+                team1: 'LAL',
+                team2: 'DEN',
+                bet: 'NUGGETS',
+                confidence: 68,
+                highlight: true,
+                explanation: 'The model thinks the Nuggets will win. It\'s right about 68 out of 100 times with bets like this.'
+            },
+            {
+                id: 2,
+                time: '8:00 PM',
+                teams: 'MIA vs BOS',
+                team1: 'MIA',
+                team2: 'BOS',
+                bet: 'CELTICS',
+                confidence: 72,
+                highlight: true,
+                explanation: 'The model thinks the Celtics will win. 72% confidence is high - this is the safest pick today.'
+            },
+            {
+                id: 3,
+                time: '10:00 PM',
+                teams: 'GS vs LAC',
+                team1: 'GS',
+                team2: 'LAC',
+                bet: 'WARRIORS',
+                confidence: 55,
+                highlight: false,
+                explanation: 'The model thinks Warriors will win, but it\'s only 55% sure. This is risky. Skip this one unless you\'re feeling it.'
+            }
+        ];
+
+        let refreshInterval = 3600000; // 1 hour default
+        let refreshTimeout = null;
+        let lastUpdateTime = new Date();
+
+        // INITIALIZE
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPicks();
+            setupAutoRefresh();
+        });
+
+        // RENDER PICKS
+        function renderPicks() {
+            const container = document.getElementById('picksContainer');
+            container.innerHTML = '';
+
+            MOCK_PICKS.forEach(pick => {
+                const pickHTML = `
+                    <div class="pick ${pick.highlight ? 'highlight' : ''}">
+                        <div class="game-time">🕖 ${pick.time} Tonight</div>
+                        <div class="teams">${pick.teams}</div>
+                        
+                        <div class="the-bet-box">
+                            <div class="bet-label">Bet On:</div>
+                            <div class="the-bet">${pick.bet}</div>
+                            <div class="bet-explanation">Money Line (Just pick who wins)</div>
+                        </div>
+
+                        <div class="confidence-section">
+                            <div class="confidence-label">How Confident?</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${pick.confidence}%;">${pick.confidence}%</div>
+                            </div>
+                            <div class="confidence-text">${pick.confidence >= 70 ? 'Very confident. Best bet!' : pick.confidence >= 65 ? 'Pretty confident. Good bet.' : 'Not very confident. Risky pick.'}</div>
+                        </div>
+
+                        <div class="helper">
+                            <strong>What does this mean?</strong> ${pick.explanation}
+                        </div>
+
+                        <button class="btn-bet" onclick="betLocked(this)">✓ I'M BETTING ON THIS</button>
+                    </div>
+                `;
+                container.innerHTML += pickHTML;
+            });
+
+            // Update last updated time
+            lastUpdateTime = new Date();
+            updateTimestamps();
+        }
+
+        // AUTO REFRESH SETUP
+        function setupAutoRefresh() {
+            clearTimeout(refreshTimeout);
+            
+            // Schedule next refresh
+            refreshTimeout = setTimeout(function() {
+                refreshPicks();
+                setupAutoRefresh();
+            }, refreshInterval);
+
+            updateTimestamps();
+        }
+
+        // REFRESH PICKS
+        function refreshPicks() {
+            const statusEl = document.getElementById('refreshStatus');
+            statusEl.classList.add('updating');
+            document.getElementById('statusText').textContent = 'Updating...';
+
+            // Simulate API call
+            setTimeout(function() {
+                // In real scenario, this would fetch from your API
+                // For now, just re-render with slight variations
+                MOCK_PICKS.forEach(pick => {
+                    pick.confidence = Math.max(50, pick.confidence + (Math.random() - 0.5) * 10);
+                });
+
+                renderPicks();
+                statusEl.classList.remove('updating');
+                document.getElementById('statusText').textContent = 'Live & updating';
+                
+                console.log('✅ Picks refreshed at ' + new Date().toLocaleTimeString());
+            }, 1000);
+        }
+
+        // REFRESH NOW
+        function refreshNow() {
+            refreshPicks();
+            setupAutoRefresh();
+        }
+
+        // SET REFRESH INTERVAL
+        function setRefreshInterval(ms) {
+            refreshInterval = ms;
+            
+            // Update button states
+            document.querySelectorAll('.btn-control').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Reset timer
+            setupAutoRefresh();
+
+            console.log('⏱️ Refresh interval set to ' + (ms / 60000) + ' minutes');
+        }
+
+        // UPDATE TIMESTAMPS
+        function updateTimestamps() {
+            const now = new Date();
+            const lastUpdate = lastUpdateTime;
+
+            // Format last updated
+            const minutesAgo = Math.floor((now - lastUpdate) / 60000);
+            if (minutesAgo === 0) {
+                document.getElementById('lastUpdated').textContent = 'Last updated: Just now';
+            } else {
+                document.getElementById('lastUpdated').textContent = `Last updated: ${minutesAgo} minute${minutesAgo !== 1 ? 's' : ''} ago`;
+            }
+
+            // Calculate next update
+            const nextUpdateTime = new Date(lastUpdate.getTime() + refreshInterval);
+            const minutesUntil = Math.floor((nextUpdateTime - now) / 60000);
+            const secondsUntil = Math.floor(((nextUpdateTime - now) % 60000) / 1000);
+
+            if (minutesUntil === 0) {
+                document.getElementById('nextUpdate').textContent = `in ${secondsUntil} second${secondsUntil !== 1 ? 's' : ''}`;
+            } else {
+                document.getElementById('nextUpdate').textContent = `in ${minutesUntil} minute${minutesUntil !== 1 ? 's' : ''} and ${secondsUntil}s`;
+            }
+        }
+
+        // UPDATE TIMESTAMPS EVERY SECOND
+        setInterval(updateTimestamps, 1000);
+
+        // BET LOCKED FUNCTION
+        function betLocked(btn) {
+            const popup = document.createElement('div');
+            popup.className = 'success-popup';
+            popup.textContent = '✅ LOCKED IN!';
+            document.body.appendChild(popup);
+
+            btn.textContent = '✅ LOCKED IN!';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                popup.remove();
+            }, 1500);
+
+            setTimeout(() => {
+                btn.textContent = '✓ I\'M BETTING ON THIS';
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        // KEYBOARD SHORTCUT
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'r' || e.key === 'R') {
+                refreshNow();
+            }
+        });
+    </script>
+</body>
+</html>
